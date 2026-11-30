@@ -1,0 +1,1775 @@
+```html
+<!DOCTYPE html>
+<html lang="hi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sangeet & Video Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Devanagari -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.4); border-radius: 9999px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes eqBar {
+            0%, 100% { height: 4px; }
+            50% { height: 16px; }
+        }
+        .eq-bar-1 { animation: eqBar 0.6s ease-in-out infinite; }
+        .eq-bar-2 { animation: eqBar 0.8s ease-in-out infinite 0.2s; }
+        .eq-bar-3 { animation: eqBar 0.5s ease-in-out infinite 0.4s; }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.3);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 14px;
+            width: 14px;
+            border-radius: 50%;
+            background: #6366f1;
+            margin-top: -4.5px;
+            box-shadow: 0 0 8px rgba(99, 102, 241, 0.6);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 select-none">
+
+    <!-- Toast Notification Container (Never uses alert()) -->
+    <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+    <!-- Custom Confirmation Dialog Modal (Never uses confirm()) -->
+    <div id="customConfirmModal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <h3 id="confirmModalTitle" class="font-bold text-base">पुष्टि करें (Confirm)</h3>
+                    <p id="confirmModalMsg" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">क्या आप वाकई यह करना चाहते हैं?</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeCustomConfirm(false)" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:opacity-90">रद्द करें</button>
+                <button onclick="closeCustomConfirm(true)" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-500">हाँ, आगे बढ़ें</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-lg border-b border-slate-200 dark:border-slate-800 px-4 py-3">
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 shrink-0">
+                    <i class="fa-solid fa-music text-base"></i>
+                </div>
+                <div class="truncate">
+                    <div class="flex items-center gap-2">
+                        <h1 id="headerAppName" class="font-extrabold text-base sm:text-lg tracking-tight truncate">Sangeet & Video Studio</h1>
+                        <span id="ownerBadge" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">
+                            OWNER
+                        </span>
+                    </div>
+                    <p id="headerSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">ओरिजिनल गाने और HD वीडियो</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="toggleSearchBar()" class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition" title="खोजें">
+                    <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                </button>
+                <!-- Visible ONLY when Owner is logged in -->
+                <button id="headerOwnerStudioBtn" onclick="switchTab('studio')" class="hidden px-3.5 h-10 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xs items-center gap-1.5 shadow-md shadow-indigo-600/25 hover:opacity-95 transition">
+                    <i class="fa-solid fa-crown text-amber-300"></i>
+                    <span>Studio</span>
+                </button>
+                <button onclick="switchTab('settings')" class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition" title="सेटिंग्स">
+                    <i class="fa-solid fa-gear text-sm"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Collapsible Search Bar -->
+        <div id="searchBarWrapper" class="hidden max-w-4xl mx-auto mt-3">
+            <div class="relative">
+                <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input id="searchInput" type="text" oninput="handleSearch(this.value)" placeholder="गाना, गायक या वीडियो खोजें..." class="w-full pl-10 pr-10 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <button onclick="clearSearch()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Public Announcement Bar -->
+    <div id="announcementBar" class="bg-gradient-to-r from-indigo-600/15 via-purple-600/15 to-pink-600/15 border-b border-indigo-500/20 px-4 py-2">
+        <div class="max-w-4xl mx-auto flex items-center gap-2 text-xs text-indigo-700 dark:text-indigo-300">
+            <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-bold text-[10px] shrink-0">LIVE</span>
+            <p id="announcementText" class="truncate font-medium">स्वागत है! यहाँ केवल ओरिजिनल गाने और एक्सक्लूसिव HD वीडियो सुनें व देखें।</p>
+        </div>
+    </div>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-2 sticky top-[65px] z-30">
+        <div class="max-w-4xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <button id="tabBtn-songs" onclick="switchTab('songs')" class="tab-btn flex-1 min-w-[105px] py-2.5 px-3 rounded-2xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-sm transition">
+                <i class="fa-solid fa-music"></i>
+                <span>गाने (Songs)</span>
+            </button>
+            <button id="tabBtn-videos" onclick="switchTab('videos')" class="tab-btn flex-1 min-w-[105px] py-2.5 px-3 rounded-2xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                <i class="fa-solid fa-clapperboard"></i>
+                <span>वीडियो (Videos)</span>
+            </button>
+            <!-- Owner Studio Tab (Strictly hidden for regular users) -->
+            <button id="tabBtn-studio" onclick="switchTab('studio')" class="hidden tab-btn flex-1 min-w-[125px] py-2.5 px-3 rounded-2xl font-semibold text-xs sm:text-sm items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 text-amber-600 dark:text-amber-400 border border-amber-500/30 transition">
+                <i class="fa-solid fa-crown"></i>
+                <span>Owner Studio</span>
+            </button>
+            <button id="tabBtn-settings" onclick="switchTab('settings')" class="tab-btn flex-1 min-w-[100px] py-2.5 px-3 rounded-2xl font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                <i class="fa-solid fa-sliders"></i>
+                <span>सेटिंग्स</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-4 pb-40">
+
+        <!-- Public Sponsor / Ad Banner (Never displays Owner earnings to public users) -->
+        <div id="publicSponsorSlot" class="mb-5 p-3.5 rounded-2xl bg-gradient-to-r from-slate-100 to-slate-200/70 dark:from-slate-900 dark:to-slate-800/80 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-headphones-simple text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-300/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Featured</span>
+                        <p id="sponsorTitleDisplay" class="text-xs font-bold truncate">High-Definition Studio Audio & Video</p>
+                    </div>
+                    <p id="sponsorSubDisplay" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">अपनी पसंद की ऑडियो और वीडियो क्वालिटी चुनकर आनंद लें</p>
+                </div>
+            </div>
+            <button onclick="playRandomSong()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0 transition">
+                <i class="fa-solid fa-shuffle mr-1"></i> Shuffle
+            </button>
+        </div>
+
+        <!-- ==================== TAB 1: SONGS (गाने) ==================== -->
+        <section id="view-songs" class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg font-bold">सभी गाने (Audio Tracks)</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">सुनने के लिए किसी भी गाने पर टैप करें</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <!-- Public Audio Quality Selector -->
+                    <select id="songFeedQualitySelect" onchange="setAudioQuality(this.value)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-indigo-600 dark:text-indigo-400 focus:outline-none">
+                        <option value="320kbps High Audio">320kbps HD</option>
+                        <option value="192kbps Balanced">192kbps Normal</option>
+                        <option value="128kbps Data Saver">128kbps Saver</option>
+                    </select>
+                    <span id="songCountBadge" class="px-3 py-1.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-bold">0 गाने</span>
+                </div>
+            </div>
+
+            <div id="songsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- ==================== TAB 2: VIDEOS (वीडियो) ==================== -->
+        <section id="view-videos" class="hidden space-y-4">
+            <!-- Video Theater Player with Quality Selector -->
+            <div id="videoTheaterCard" class="hidden rounded-3xl overflow-hidden bg-black border border-slate-800 shadow-2xl">
+                <div id="videoFrameContainer" class="relative w-full bg-black flex items-center justify-center">
+                    <video id="mainVideoPlayer" controls playsinline class="w-full max-h-[65vh] object-contain bg-black"></video>
+                    <!-- Floating Video Quality Badge -->
+                    <span id="activeVideoQualityPill" class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-[10px] font-bold text-emerald-400 border border-white/10">
+                        1080p HD
+                    </span>
+                </div>
+                <div class="p-4 bg-slate-900 text-white space-y-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <h3 id="activeVideoTitle" class="font-bold text-base truncate">Video Title</h3>
+                            <p id="activeVideoDesc" class="text-xs text-slate-400 mt-0.5 line-clamp-2">Video description</p>
+                        </div>
+                        <button onclick="closeVideoTheater()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 shrink-0" title="बंद करें">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 text-xs text-slate-400">
+                        <div class="flex items-center gap-4">
+                            <span><i class="fa-solid fa-eye mr-1 text-indigo-400"></i> <span id="activeVideoViews">0</span> views</span>
+                            <button onclick="likeCurrentVideo()" class="hover:text-pink-400 transition flex items-center gap-1">
+                                <i class="fa-solid fa-heart text-pink-500"></i> <span id="activeVideoLikes">0</span> Likes
+                            </button>
+                            <button onclick="shareCurrentMedia('video')" class="hover:text-indigo-400 transition flex items-center gap-1">
+                                <i class="fa-solid fa-share-nodes"></i> शेयर
+                            </button>
+                        </div>
+                        <!-- Public Video Quality Switcher inside Player -->
+                        <div class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-gear text-indigo-400"></i>
+                            <select id="playerVideoQualitySelect" onchange="setVideoQuality(this.value)" class="bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg border border-slate-700 focus:outline-none">
+                                <option value="Auto">Auto (HD)</option>
+                                <option value="1080p HD">1080p HD</option>
+                                <option value="720p">720p</option>
+                                <option value="480p">480p Saver</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg font-bold">वीडियो गैलरी (Videos)</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Reels (9:16) और HD Videos (16:9)</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="videoFeedQualitySelect" onchange="setVideoQuality(this.value)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-purple-600 dark:text-purple-400 focus:outline-none">
+                        <option value="Auto">Quality: Auto</option>
+                        <option value="1080p HD">1080p HD</option>
+                        <option value="720p">720p</option>
+                        <option value="480p">480p</option>
+                    </select>
+                    <span id="videoCountBadge" class="px-3 py-1.5 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-bold">0 वीडियो</span>
+                </div>
+            </div>
+
+            <div id="videosList" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ==================== TAB 3: OWNER STUDIO (100% HIDDEN FROM PUBLIC USERS) ==================== -->
+        <section id="view-studio" class="hidden space-y-6">
+            <!-- Owner Top Banner & Logout -->
+            <div class="p-4 rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white shadow-xl flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">OWNER FULL CONTROL</span>
+                        <span class="text-[11px] text-emerald-200"><i class="fa-solid fa-database mr-1"></i>IndexedDB + Cloud Ready</span>
+                    </div>
+                    <h2 class="text-xl font-extrabold mt-1">Owner Studio & Private Earnings</h2>
+                    <p id="ownerEmailDisplay" class="text-xs text-indigo-100 mt-0.5">Verified Owner</p>
+                </div>
+                <button onclick="ownerLogout()" class="px-4 py-2.5 rounded-2xl bg-black/30 hover:bg-black/45 text-xs font-bold flex items-center gap-2 transition">
+                    <i class="fa-solid fa-right-from-bracket"></i> लॉगआउट (Public View)
+                </button>
+            </div>
+
+            <!-- Studio Sub-Navigation -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button onclick="switchStudioSubTab('earnings')" id="subTab-earnings" class="studio-sub-btn p-3 rounded-2xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-wallet"></i> कमाई & Withdraw
+                </button>
+                <button onclick="switchStudioSubTab('upload-song')" id="subTab-upload-song" class="studio-sub-btn p-3 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> गाना अपलोड
+                </button>
+                <button onclick="switchStudioSubTab('upload-video')" id="subTab-upload-video" class="studio-sub-btn p-3 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-video"></i> वीडियो अपलोड
+                </button>
+                <button onclick="switchStudioSubTab('manage')" id="subTab-manage" class="studio-sub-btn p-3 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-sliders"></i> AdMob & कंट्रोल
+                </button>
+            </div>
+
+            <!-- SUB-TAB A: PRIVATE EARNINGS & WITHDRAW -->
+            <div id="studioPanel-earnings" class="space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                            <span>उपलब्ध बैलेंस (Available)</span>
+                            <i class="fa-solid fa-indian-rupee-sign text-emerald-500"></i>
+                        </div>
+                        <p id="ownerAvailableINR" class="text-2xl font-extrabold text-emerald-500">₹0.00</p>
+                        <p id="ownerAvailableUSD" class="text-xs text-slate-400 mt-0.5">$0.00 USD</p>
+                    </div>
+                    <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                            <span>कुल कमाई (Total Earned)</span>
+                            <i class="fa-solid fa-chart-line text-indigo-500"></i>
+                        </div>
+                        <p id="ownerTotalINR" class="text-2xl font-extrabold">₹0.00</p>
+                        <p id="ownerTotalPlaysStat" class="text-xs text-slate-400 mt-0.5">0 स्ट्रीम्स और व्यूज़</p>
+                    </div>
+                    <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                            <span>विथड्रॉ हो चुका (Withdrawn)</span>
+                            <i class="fa-solid fa-building-columns text-purple-500"></i>
+                        </div>
+                        <p id="ownerWithdrawnINR" class="text-2xl font-extrabold text-purple-500">₹0.00</p>
+                        <p class="text-xs text-slate-400 mt-0.5">UPI / Bank ट्रांसफर लॉग</p>
+                    </div>
+                </div>
+
+                <!-- Configurable Revenue Rate Box -->
+                <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-bold">प्रति प्ले / व्यू कमाई दर (RPM Rate Config)</p>
+                        <p class="text-[11px] text-slate-500">जब यूज़र गाना सुनता है या वीडियो देखता है तो यह दर आपके वॉलेट में जुड़ती है</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-[11px] font-semibold">Song ₹:</label>
+                        <input id="songRateInput" type="number" step="0.05" min="0.05" value="0.25" class="w-16 px-2 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold">
+                        <label class="text-[11px] font-semibold">Video ₹:</label>
+                        <input id="videoRateInput" type="number" step="0.05" min="0.05" value="0.50" class="w-16 px-2 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold">
+                        <button onclick="saveRevenueRates()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save</button>
+                    </div>
+                </div>
+
+                <!-- Withdraw Form -->
+                <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                    <h3 class="font-bold text-base flex items-center gap-2">
+                        <i class="fa-solid fa-money-bill-transfer text-emerald-500"></i>
+                        कमाई विथड्रॉ करें (Withdraw to UPI / Bank)
+                    </h3>
+                    <form onsubmit="submitWithdrawal(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-slate-500">राशि (₹ INR) *</label>
+                            <input id="withdrawAmount" type="number" step="1" min="10" required placeholder="उदा. 100" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-slate-500">पेमेंट माध्यम</label>
+                            <select id="withdrawMethod" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                <option value="UPI">UPI (PhonePe / GPay / Paytm)</option>
+                                <option value="Bank Transfer">Bank Account (IMPS / NEFT)</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold mb-1 text-slate-500">आपकी UPI ID या बैंक खाता नंबर + IFSC *</label>
+                            <input id="withdrawDetails" type="text" required placeholder="उदा. nwjwrgoyary@okicici" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition">
+                                <i class="fa-solid fa-paper-plane mr-1.5"></i> विथड्रॉ रिक्वेस्ट सबमिट करें
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">विथड्रॉ इतिहास (Withdrawal History)</h4>
+                        <div id="withdrawalHistoryList" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB B: UPLOAD SONG -->
+            <div id="studioPanel-upload-song" class="hidden p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-base flex items-center gap-2">
+                        <i class="fa-solid fa-music text-indigo-500"></i>
+                        नया गाना अपलोड करें (Upload Audio)
+                    </h3>
+                    <span class="text-[11px] px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400 font-semibold">File या Direct MP3 URL</span>
+                </div>
+
+                <form onsubmit="handleSongUpload(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-slate-500">गाने का नाम (Song Title) *</label>
+                        <input id="songTitleInput" type="text" required placeholder="उदा. दिल की धड़कन (Original)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-slate-500">गायक / कलाकार (Artist) *</label>
+                            <input id="songArtistInput" type="text" required placeholder="आपका नाम" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-slate-500">ऑडियो क्वालिटी टैग (Quality Tag)</label>
+                            <select id="songQualityTagInput" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                <option value="320kbps High Audio">320kbps High Audio</option>
+                                <option value="192kbps Studio">192kbps Studio</option>
+                                <option value="128kbps Standard">128kbps Standard</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-slate-500">फ़ोन से ऑडियो फ़ाइल चुनें (MP3 / WAV / M4A)</label>
+                        <input id="songFileInput" type="file" accept="audio/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white bg-slate-100 dark:bg-slate-800 rounded-2xl p-1.5">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-slate-500">या डायरेक्ट ऑनलाइन MP3 लिंक डालें (Online URL - GitHub/Cloud पर सबके लिए चलेगा)</label>
+                        <input id="songUrlInput" type="url" placeholder="https://example.com/my-song.mp3" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-slate-500">कवर फोटो चुनें (Optional Cover Image)</label>
+                        <input id="songCoverInput" type="file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-700 file:text-white bg-slate-100 dark:bg-slate-800 rounded-2xl p-1.5">
+                    </div>
+                    <button id="songUploadSubmitBtn" type="submit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition">
+                        <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> गाना पब्लिश करें
+                    </button>
+                </form>
+            </div>
+
+            <!-- SUB-TAB C: UPLOAD VIDEO -->
+            <div id="studioPanel-upload-video" class="hidden p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-base flex items-center gap-2">
+                        <i class="fa-solid fa-clapperboard text-purple-500"></i>
+                        नया वीडियो अपलोड करें (Upload Video)
+                    </h3>
+                    <span class="text-[11px] px-2.5 py-1 rounded-full bg-purple-500/10 text-purple-400 font-semibold">9:16 Reels & 16:9 HD</span>
+                </div>
+
+                <form onsubmit="handleVideoUpload(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-slate-500">वीडियो टाइटल (Video Title) *</label>
+                        <input id="videoTitleInput" type="text" required placeholder="उदा. मेरा नया म्यूज़िक वीडियो HD" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-slate-500">आस्पेक्ट रेशियो (Format)</label>
+                            <select id="videoAspectInput" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                <option value="16:9">16:9 Widescreen (YouTube Style)</option>
+                                <option value="9:16">9:16 Vertical (Reels / Shorts)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-slate-500">रेज़ोल्यूशन टैग (Resolution)</label>
+                            <select id="videoResTagInput" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                                <option value="1080p HD">1080p Full HD</option>
+                                <option value="720p">720p HD</option>
+                                <option value="480p">480p Standard</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-slate-500">फ़ोन से वीडियो फ़ाइल चुनें (MP4 / WebM)</label>
+                        <input id="videoFileInput" type="file" accept="video/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-600 file:text-white bg-slate-100 dark:bg-slate-800 rounded-2xl p-1.5">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-slate-500">या डायरेक्ट ऑनलाइन MP4 लिंक डालें (Online Video URL)</label>
+                        <input id="videoUrlInput" type="url" placeholder="https://example.com/my-video.mp4" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-slate-500">थंबनेल इमेज (Optional Thumbnail)</label>
+                        <input id="videoThumbInput" type="file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-700 file:text-white bg-slate-100 dark:bg-slate-800 rounded-2xl p-1.5">
+                    </div>
+                    <button id="videoUploadSubmitBtn" type="submit" class="w-full py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm shadow-lg shadow-purple-600/25 transition">
+                        <i class="fa-solid fa-upload mr-1.5"></i> वीडियो पब्लिश करें
+                    </button>
+                </form>
+            </div>
+
+            <!-- SUB-TAB D: ADMOB CONFIG, APP SETTINGS & CONTENT MANAGER -->
+            <div id="studioPanel-manage" class="hidden space-y-5">
+                <!-- AdMob & Monetization Preparation Panel (For WebIntoApp APK) -->
+                <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-base flex items-center gap-2">
+                            <i class="fa-solid fa-rectangle-ad text-emerald-500"></i>
+                            Google AdMob & Sponsor सेटअप (APK Monetization)
+                        </h3>
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">WebIntoApp Ready</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">जब आप इस ऐप को <strong>WebIntoApp</strong> से Android APK बनाकर पब्लिश करेंगे, तो नीचे अपनी AdMob IDs सेव रखें ताकि आप आसानी से कॉपी करके लगा सकें:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-slate-500">AdMob App ID</label>
+                            <input id="admobAppIdInput" type="text" placeholder="ca-app-pub-xxxxxxxxxxxxxxxx~yyyyyyyyyy" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-slate-500">AdMob Banner Ad Unit ID</label>
+                            <input id="admobBannerIdInput" type="text" placeholder="ca-app-pub-xxxxxxxxxxxxxxxx/zzzzzzzzzz" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold mb-1 text-slate-500">होम स्पॉन्सर / प्रमोशन बैनर टेक्स्ट</label>
+                            <input id="adminSponsorTextInput" type="text" value="High-Definition Studio Audio & Video" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                        </div>
+                    </div>
+                    <button onclick="saveAdmobAndAppSettings()" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                        <i class="fa-solid fa-floppy-disk mr-1.5"></i> AdMob व बैनर सेटिंग्स सेव करें
+                    </button>
+                </div>
+
+                <!-- Content Manager (Delete Songs/Videos) -->
+                <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <h3 class="font-bold text-base">कंटेंट मैनेजर (गानों और वीडियो को डिलीट/मैनेज करें)</h3>
+                    <div id="adminMediaManagerList" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: SETTINGS (PUBLIC USER + DISCREET OWNER ACCESS) ==================== -->
+        <section id="view-settings" class="hidden space-y-4">
+            <div>
+                <h2 class="text-lg font-bold">सेटिंग्स (App Settings)</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">ऑडियो, वीडियो क्वालिटी और ऐप थीम नियंत्रित करें</p>
+            </div>
+
+            <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800">
+                <!-- Theme Toggle -->
+                <div class="py-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+                            <i class="fa-solid fa-moon"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold">ऐप थीम (Dark / Light Mode)</p>
+                            <p class="text-[11px] text-slate-500">डार्क या लाइट स्क्रीन चुनें</p>
+                        </div>
+                    </div>
+                    <button id="themeToggleBtn" onclick="toggleTheme()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold border border-slate-200 dark:border-slate-700">
+                        Dark On
+                    </button>
+                </div>
+
+                <!-- Audio Quality Setting -->
+                <div class="py-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-500 flex items-center justify-center">
+                            <i class="fa-solid fa-music"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold">गाने की क्वालिटी (Audio Quality)</p>
+                            <p class="text-[11px] text-slate-500">320kbps HD या डेटा सेवर चुनें</p>
+                        </div>
+                    </div>
+                    <select id="settingsAudioQuality" onchange="setAudioQuality(this.value)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold border border-slate-200 dark:border-slate-700">
+                        <option value="320kbps High Audio">320kbps High Audio</option>
+                        <option value="192kbps Balanced">192kbps Balanced</option>
+                        <option value="128kbps Data Saver">128kbps Data Saver</option>
+                    </select>
+                </div>
+
+                <!-- Video Quality Setting -->
+                <div class="py-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                            <i class="fa-solid fa-film"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold">वीडियो क्वालिटी (Video Quality)</p>
+                            <p class="text-[11px] text-slate-500">Auto, 1080p HD, 720p, या 480p</p>
+                        </div>
+                    </div>
+                    <select id="settingsVideoQuality" onchange="setVideoQuality(this.value)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold border border-slate-200 dark:border-slate-700">
+                        <option value="Auto">Auto (HD)</option>
+                        <option value="1080p HD">1080p HD</option>
+                        <option value="720p">720p</option>
+                        <option value="480p">480p</option>
+                    </select>
+                </div>
+
+                <!-- Playback Speed -->
+                <div class="py-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-pink-500/15 text-pink-500 flex items-center justify-center">
+                            <i class="fa-solid fa-gauge-high"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold">प्लेबैक स्पीड (Playback Speed)</p>
+                            <p class="text-[11px] text-slate-500">ऑडियो और वीडियो की गति</p>
+                        </div>
+                    </div>
+                    <select onchange="changePlaybackSpeed(this.value)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold border border-slate-200 dark:border-slate-700">
+                        <option value="0.75">0.75x</option>
+                        <option value="1" selected>1.0x (Normal)</option>
+                        <option value="1.25">1.25x</option>
+                        <option value="1.5">1.5x</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Discreet App Version & Owner Access Footer (Unobtrusive for regular users) -->
+            <div class="pt-4 text-center space-y-2">
+                <p class="text-[11px] text-slate-400">Sangeet & Video Studio • v2.4 Official Release</p>
+                <button id="discreetOwnerTriggerBtn" onclick="handleOwnerSettingsAction()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-medium text-slate-400 hover:text-indigo-400 bg-slate-100/70 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-800 transition">
+                    <i class="fa-solid fa-lock text-[10px]"></i>
+                    <span id="discreetOwnerLabel">Admin Access</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== PERSISTENT BOTTOM AUDIO PLAYER ==================== -->
+    <div id="bottomAudioPlayer" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 px-4 py-2.5 shadow-2xl">
+        <div class="max-w-4xl mx-auto space-y-1.5">
+            <div class="flex items-center gap-2.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                <span id="currentTimeLabel" class="w-8 text-right">0:00</span>
+                <input id="audioSeekSlider" type="range" min="0" max="100" value="0" oninput="seekAudio(this.value)" class="flex-1">
+                <span id="totalDurationLabel" class="w-8">0:00</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <div class="relative w-11 h-11 rounded-2xl overflow-hidden bg-slate-800 shrink-0 shadow">
+                        <img id="playerCoverImg" src="https://placehold.co/120x120/312e81/e0e7ff?text=Music" onerror="this.src='https://placehold.co/120x120/312e81/e0e7ff?text=Music'" alt="Cover" class="w-full h-full object-cover">
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h4 id="playerSongTitle" class="text-xs sm:text-sm font-bold truncate">कोई गाना चुनें</h4>
+                            <span id="playerQualityBadge" class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-400 text-[9px] font-bold shrink-0">320kbps</span>
+                        </div>
+                        <p id="playerSongArtist" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Sangeet Studio</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <button onclick="prevSong()" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 transition">
+                        <i class="fa-solid fa-backward-step"></i>
+                    </button>
+                    <button id="playPauseBtn" onclick="togglePlayPause()" class="w-11 h-11 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 transition">
+                        <i id="playPauseIcon" class="fa-solid fa-play ml-0.5"></i>
+                    </button>
+                    <button onclick="nextSong()" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 transition">
+                        <i class="fa-solid fa-forward-step"></i>
+                    </button>
+                </div>
+
+                <div class="hidden sm:flex items-center gap-2 shrink-0">
+                    <button onclick="likeCurrentSong()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-pink-500 flex items-center justify-center text-slate-500 transition">
+                        <i class="fa-solid fa-heart"></i>
+                    </button>
+                    <button onclick="shareCurrentMedia('song')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:text-indigo-500 flex items-center justify-center text-slate-500 transition">
+                        <i class="fa-solid fa-share-nodes"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <audio id="globalAudioElement" preload="metadata"></audio>
+    </div>
+
+    <!-- ==================== OWNER LOGIN + FORGOT PASSWORD MODAL ==================== -->
+    <div id="ownerAuthModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <div>
+                        <h3 id="authModalHeading" class="font-bold text-base">Owner / Admin Login</h3>
+                        <p id="authModalSubheading" class="text-[11px] text-slate-500">सिर्फ ऐप ओनर के लिए सुरक्षित लॉगिन</p>
+                    </div>
+                </div>
+                <button onclick="closeOwnerAuthModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- VIEW 1: LOGIN / FIRST-TIME SETUP FORM -->
+            <div id="ownerLoginStepView" class="space-y-3.5">
+                <div id="ownerLockNotice" class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-600 dark:text-amber-300">
+                    <i class="fa-solid fa-shield-halved mr-1"></i>
+                    पहली बार जो ईमेल और पासवर्ड (कम से कम 6 अक्षर) डालेंगे, वह स्थायी रूप से <strong>Owner</strong> के रूप में सेट हो जाएगा।
+                </div>
+
+                <form onsubmit="handleOwnerLoginSubmit(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-slate-500">Owner Email ID</label>
+                        <input id="ownerEmailInput" type="email" required placeholder="nwjwrgoyary949@gmail.com" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-semibold text-slate-500">Owner Password (min 6 chars)</label>
+                            <button type="button" onclick="showForgotPasswordView()" class="text-xs font-bold text-indigo-500 hover:underline">
+                                Forgot Password? (पासवर्ड भूल गए?)
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <input id="ownerPasswordInput" type="password" required minlength="6" placeholder="कम से कम 6 अक्षर या अंक" class="w-full px-3.5 pr-10 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            <button type="button" onclick="togglePasswordVisibility('ownerPasswordInput', 'eyeIconLogin')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
+                                <i id="eyeIconLogin" class="fa-solid fa-eye text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition">
+                        ओनर डैशबोर्ड खोलें (Verify & Login)
+                    </button>
+                </form>
+
+                <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px]">
+                    <span class="text-slate-500">नया अकाउंट शुरू करना है?</span>
+                    <button type="button" onclick="promptFactoryResetOwner()" class="text-rose-500 font-bold hover:underline">
+                        Reset Owner Lock
+                    </button>
+                </div>
+            </div>
+
+            <!-- VIEW 2: FORGOT PASSWORD / RECOVERY FORM -->
+            <div id="ownerForgotStepView" class="hidden space-y-3.5">
+                <div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-600 dark:text-indigo-300">
+                    <i class="fa-solid fa-key mr-1"></i>
+                    अपना रजिस्टर्ड <strong>Owner Email ID</strong> डालकर नया पासवर्ड सेट करें।
+                </div>
+
+                <form onsubmit="handleOwnerPasswordReset(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-slate-500">रजिस्टर्ड Owner Email ID</label>
+                        <input id="forgotEmailInput" type="email" required placeholder="अपना रजिस्टर्ड ईमेल डालें" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-slate-500">नया पासवर्ड (New Password - min 6 chars)</label>
+                        <div class="relative">
+                            <input id="forgotNewPasswordInput" type="password" required minlength="6" placeholder="नया पासवर्ड लिखें" class="w-full px-3.5 pr-10 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            <button type="button" onclick="togglePasswordVisibility('forgotNewPasswordInput', 'eyeIconForgot')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
+                                <i id="eyeIconForgot" class="fa-solid fa-eye text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition">
+                        नया पासवर्ड सेव करें और लॉगिन करें
+                    </button>
+                </form>
+
+                <button type="button" onclick="showLoginView()" class="w-full py-2 text-xs font-bold text-slate-400 hover:text-slate-200">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> वापस लॉगिन पर जाएं
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================================
+           1. STORAGE & INDEXEDDB ENGINE (Supports large MP3/MP4 files without 5MB limit)
+           ============================================================================ */
+        const DB_NAME = 'SangeetVideoStudioDB_v1';
+        const DB_VERSION = 1;
+        let idb = null;
+
+        function openMediaDB() {
+            return new Promise((resolve) => {
+                if (!window.indexedDB) {
+                    resolve(null);
+                    return;
+                }
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('songs')) db.createObjectStore('songs', { keyPath: 'id' });
+                    if (!db.objectStoreNames.contains('videos')) db.createObjectStore('videos', { keyPath: 'id' });
+                };
+                req.onsuccess = (e) => {
+                    idb = e.target.result;
+                    resolve(idb);
+                };
+                req.onerror = () => resolve(null);
+            });
+        }
+
+        function idbGetAll(storeName) {
+            return new Promise((resolve) => {
+                if (!idb) return resolve([]);
+                try {
+                    const tx = idb.transaction(storeName, 'readonly');
+                    const store = tx.objectStore(storeName);
+                    const req = store.getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => resolve([]);
+                } catch (e) {
+                    resolve([]);
+                }
+            });
+        }
+
+        function idbPut(storeName, item) {
+            return new Promise((resolve, reject) => {
+                if (!idb) return reject(new Error('IndexedDB unavailable'));
+                const tx = idb.transaction(storeName, 'readwrite');
+                const store = tx.objectStore(storeName);
+                const req = store.put(item);
+                req.onsuccess = () => resolve(true);
+                req.onerror = (e) => reject(e);
+            });
+        }
+
+        function idbDelete(storeName, id) {
+            return new Promise((resolve) => {
+                if (!idb) return resolve(false);
+                const tx = idb.transaction(storeName, 'readwrite');
+                tx.objectStore(storeName).delete(id);
+                tx.oncomplete = () => resolve(true);
+            });
+        }
+
+        /* ============================================================================
+           2. BULLETPROOF OWNER AUTHENTICATION + FORGOT PASSWORD STATE
+           ============================================================================ */
+        const LS_OWNER_KEY = 'svs_owner_credentials_v2';
+        const LS_SESSION_KEY = 'svs_owner_session_active_v2';
+        const LS_FINANCE_KEY = 'svs_owner_finance_v2';
+        const LS_CONFIG_KEY = 'svs_app_config_v2';
+
+        let isOwnerLoggedIn = false;
+        let ownerCreds = null; // { email, password }
+
+        let financeState = {
+            totalEarnedINR: 0,
+            withdrawnINR: 0,
+            totalPlays: 0,
+            songRateINR: 0.25,
+            videoRateINR: 0.50,
+            withdrawals: []
+        };
+
+        let appSettings = {
+            audioQuality: '320kbps High Audio',
+            videoQuality: 'Auto',
+            admobAppId: '',
+            admobBannerId: '',
+            sponsorText: 'High-Definition Studio Audio & Video'
+        };
+
+        function loadSavedState() {
+            try {
+                const rawCreds = localStorage.getItem(LS_OWNER_KEY);
+                if (rawCreds) ownerCreds = JSON.parse(rawCreds);
+
+                isOwnerLoggedIn = sessionStorage.getItem(LS_SESSION_KEY) === 'true' && Boolean(ownerCreds);
+
+                const rawFin = localStorage.getItem(LS_FINANCE_KEY);
+                if (rawFin) financeState = { ...financeState, ...JSON.parse(rawFin) };
+
+                const rawCfg = localStorage.getItem(LS_CONFIG_KEY);
+                if (rawCfg) appSettings = { ...appSettings, ...JSON.parse(rawCfg) };
+            } catch (e) {
+                console.warn('Storage read fallback:', e);
+            }
+        }
+
+        function persistFinance() {
+            try { localStorage.setItem(LS_FINANCE_KEY, JSON.stringify(financeState)); } catch (e) {}
+        }
+
+        function persistConfig() {
+            try { localStorage.setItem(LS_CONFIG_KEY, JSON.stringify(appSettings)); } catch (e) {}
+        }
+
+        /* ============================================================================
+           3. PRE-LOADED DEMO CONTENT (100% Working Offline & Online)
+           ============================================================================ */
+        // Generate an offline playable WAV melody blob URL so demo audio ALWAYS plays smoothly even without internet
+        function createSynthesizedWavUrl(freqBase = 261.63, durationSec = 8) {
+            const sampleRate = 22050;
+            const numSamples = sampleRate * durationSec;
+            const buffer = new ArrayBuffer(44 + numSamples * 2);
+            const view = new DataView(buffer);
+
+            const writeStr = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + numSamples * 2, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, numSamples * 2, true);
+
+            const notes = [1, 1.125, 1.25, 1.5, 1.667, 1.5, 1.25, 1];
+            for (let i = 0; i < numSamples; i++) {
+                const t = i / sampleRate;
+                const noteIdx = Math.floor(t) % notes.length;
+                const freq = freqBase * notes[noteIdx];
+                const env = Math.sin(Math.PI * (t % 1));
+                const sample = Math.sin(2 * Math.PI * freq * t) * 0.25 * env;
+                view.setInt16(44 + i * 2, sample * 32767, true);
+            }
+            const blob = new Blob([buffer], { type: 'audio/wav' });
+            return URL.createObjectURL(blob);
+        }
+
+        let songsListData = [];
+        let videosListData = [];
+        let currentSongIndex = -1;
+        let currentVideoObj = null;
+        let isAudioPlaying = false;
+        let searchQuery = '';
+
+        const audioEl = document.getElementById('globalAudioElement');
+        const videoEl = document.getElementById('mainVideoPlayer');
+
+        async function loadAllMedia() {
+            const savedSongs = await idbGetAll('songs');
+            const savedVideos = await idbGetAll('videos');
+
+            const hydratedSongs = savedSongs.map(s => ({
+                ...s,
+                audioUrl: s.audioBlob ? URL.createObjectURL(s.audioBlob) : s.audioUrl,
+                coverUrl: s.coverBlob ? URL.createObjectURL(s.coverBlob) : s.coverUrl
+            }));
+
+            const hydratedVideos = savedVideos.map(v => ({
+                ...v,
+                videoUrl: v.videoBlob ? URL.createObjectURL(v.videoBlob) : v.videoUrl,
+                thumbUrl: v.thumbBlob ? URL.createObjectURL(v.thumbBlob) : v.thumbUrl
+            }));
+
+            const defaultDemoSongs = [
+                {
+                    id: 'demo-song-1',
+                    title: 'सुकून की धुन (Original Demo)',
+                    artist: 'Sangeet Studio',
+                    qualityTag: '320kbps High Audio',
+                    audioUrl: createSynthesizedWavUrl(261.63, 8),
+                    coverUrl: 'https://placehold.co/300x300/4f46e5/ffffff?text=Sukun+Ki+Dhun',
+                    plays: 142,
+                    likes: 41,
+                    isDemo: true
+                },
+                {
+                    id: 'demo-song-2',
+                    title: 'नई सुबह का सफ़र (Studio Mix)',
+                    artist: 'Sangeet Studio',
+                    qualityTag: '320kbps High Audio',
+                    audioUrl: createSynthesizedWavUrl(329.63, 8),
+                    coverUrl: 'https://placehold.co/300x300/7c3aed/ffffff?text=Nayi+Subah',
+                    plays: 98,
+                    likes: 27,
+                    isDemo: true
+                }
+            ];
+
+            const defaultDemoVideos = [
+                {
+                    id: 'demo-video-1',
+                    title: 'स्टूडियो लाइव परफॉर्मेंस (HD Demo)',
+                    aspectRatio: '16:9',
+                    resTag: '1080p HD',
+                    videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+                    thumbUrl: 'https://placehold.co/640x360/1e1b4b/e0e7ff?text=Studio+Live+1080p+HD',
+                    views: 215,
+                    likes: 64,
+                    isDemo: true
+                }
+            ];
+
+            songsListData = [...hydratedSongs.reverse(), ...defaultDemoSongs];
+            videosListData = [...hydratedVideos.reverse(), ...defaultDemoVideos];
+
+            renderSongs();
+            renderVideos();
+            if (isOwnerLoggedIn) renderAdminMediaManager();
+        }
+
+        /* ============================================================================
+           4. OWNER LOGIN, FORGOT PASSWORD & STRICT ROLE ISOLATION
+           ============================================================================ */
+        window.openOwnerAuthModal = function() {
+            showLoginView();
+            const notice = document.getElementById('ownerLockNotice');
+            if (ownerCreds && ownerCreds.email) {
+                notice.innerHTML = `<i class="fa-solid fa-lock mr-1"></i> यह ऐप <strong>${escapeHtml(ownerCreds.email)}</strong> द्वारा सुरक्षित है। अपना पासवर्ड डालें या नीचे <strong>Forgot Password</strong> दबाएं।`;
+                document.getElementById('ownerEmailInput').value = ownerCreds.email;
+            } else {
+                notice.innerHTML = `<i class="fa-solid fa-shield-halved mr-1"></i> पहली बार जो ईमेल और पासवर्ड (कम से कम 6 अक्षर) डालेंगे, वह स्थायी रूप से <strong>Owner</strong> के रूप में सेट हो जाएगा।`;
+            }
+            document.getElementById('ownerAuthModal').classList.remove('hidden');
+        };
+
+        window.closeOwnerAuthModal = function() {
+            document.getElementById('ownerAuthModal').classList.add('hidden');
+        };
+
+        window.showForgotPasswordView = function() {
+            document.getElementById('ownerLoginStepView').classList.add('hidden');
+            document.getElementById('ownerForgotStepView').classList.remove('hidden');
+            document.getElementById('authModalHeading').textContent = 'पासवर्ड रीसेट (Forgot Password)';
+            document.getElementById('authModalSubheading').textContent = 'अपना रजिस्टर्ड ईमेल डालकर नया पासवर्ड सेट करें';
+            if (ownerCreds && ownerCreds.email) {
+                document.getElementById('forgotEmailInput').value = ownerCreds.email;
+            }
+        };
+
+        window.showLoginView = function() {
+            document.getElementById('ownerForgotStepView').classList.add('hidden');
+            document.getElementById('ownerLoginStepView').classList.remove('hidden');
+            document.getElementById('authModalHeading').textContent = 'Owner / Admin Login';
+            document.getElementById('authModalSubheading').textContent = 'सिर्फ ऐप ओनर के लिए सुरक्षित लॉगिन';
+        };
+
+        window.togglePasswordVisibility = function(inputId, iconId) {
+            const inp = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash text-xs';
+            } else {
+                inp.type = 'password';
+                icon.className = 'fa-solid fa-eye text-xs';
+            }
+        };
+
+        window.handleOwnerLoginSubmit = function(e) {
+            e.preventDefault();
+            const email = document.getElementById('ownerEmailInput').value.trim().toLowerCase();
+            const password = document.getElementById('ownerPasswordInput').value.trim();
+
+            if (!email || password.length < 6) {
+                showToast('कृपया सही ईमेल और कम से कम 6 अक्षरों का पासवर्ड डालें।', 'error');
+                return;
+            }
+
+            // First-time setup: Lock this email & password permanently as Owner
+            if (!ownerCreds || !ownerCreds.email) {
+                ownerCreds = { email, password };
+                localStorage.setItem(LS_OWNER_KEY, JSON.stringify(ownerCreds));
+                completeOwnerLoginSuccess('स्वागत है Owner! आपका नया पासवर्ड सेट और लॉक हो गया है।');
+                return;
+            }
+
+            // Subsequent login validation
+            if (email === ownerCreds.email && password === ownerCreds.password) {
+                completeOwnerLoginSuccess('स्वागत है Owner! स्टूडियो और कमाई डैशबोर्ड खुल गया है।');
+            } else if (email !== ownerCreds.email) {
+                showToast('यह ईमेल रजिस्टर्ड Owner ईमेल से मेल नहीं खाता।', 'error');
+            } else {
+                showToast('पासवर्ड गलत है। नीचे "Forgot Password?" से नया पासवर्ड सेट करें।', 'error');
+            }
+        };
+
+        window.handleOwnerPasswordReset = function(e) {
+            e.preventDefault();
+            const email = document.getElementById('forgotEmailInput').value.trim().toLowerCase();
+            const newPassword = document.getElementById('forgotNewPasswordInput').value.trim();
+
+            if (!email || newPassword.length < 6) {
+                showToast('कम से कम 6 अक्षरों का नया पासवर्ड डालें।', 'error');
+                return;
+            }
+
+            // Verify against registered Owner Email (or allow setting if none exists)
+            if (ownerCreds && ownerCreds.email && email !== ownerCreds.email) {
+                showToast('कृपया अपना सही रजिस्टर्ड Owner ईमेल (' + ownerCreds.email + ') डालें।', 'error');
+                return;
+            }
+
+            ownerCreds = { email, password: newPassword };
+            localStorage.setItem(LS_OWNER_KEY, JSON.stringify(ownerCreds));
+            document.getElementById('forgotNewPasswordInput').value = '';
+            completeOwnerLoginSuccess('पासवर्ड सफलतापूर्वक बदल दिया गया और लॉगिन हो गया!');
+        };
+
+        window.promptFactoryResetOwner = function() {
+            openCustomConfirm(
+                'Owner Lock रीसेट करें?',
+                'इससे पुराना Owner ईमेल और पासवर्ड हट जाएगा ताकि आप नया Owner अकाउंट सेट कर सकें।',
+                () => {
+                    localStorage.removeItem(LS_OWNER_KEY);
+                    sessionStorage.removeItem(LS_SESSION_KEY);
+                    ownerCreds = null;
+                    isOwnerLoggedIn = false;
+                    updateRoleUI();
+                    openOwnerAuthModal();
+                    showToast('Owner Lock रीसेट हो गया! अब नया ईमेल और पासवर्ड सेट करें।', 'success');
+                }
+            );
+        };
+
+        function completeOwnerLoginSuccess(msg) {
+            isOwnerLoggedIn = true;
+            sessionStorage.setItem(LS_SESSION_KEY, 'true');
+            closeOwnerAuthModal();
+            updateRoleUI();
+            switchTab('studio');
+            showToast(msg, 'success');
+        }
+
+        window.ownerLogout = function() {
+            isOwnerLoggedIn = false;
+            sessionStorage.removeItem(LS_SESSION_KEY);
+            updateRoleUI();
+            switchTab('songs');
+            showToast('आप लॉगआउट हो गए हैं। अब ऐप सामान्य यूज़र व्यू में है।', 'info');
+        };
+
+        window.handleOwnerSettingsAction = function() {
+            if (isOwnerLoggedIn) {
+                switchTab('studio');
+            } else {
+                openOwnerAuthModal();
+            }
+        };
+
+        function updateRoleUI() {
+            const badge = document.getElementById('ownerBadge');
+            const headerBtn = document.getElementById('headerOwnerStudioBtn');
+            const tabBtn = document.getElementById('tabBtn-studio');
+            const discreetLabel = document.getElementById('discreetOwnerLabel');
+
+            if (isOwnerLoggedIn) {
+                badge.classList.remove('hidden');
+                headerBtn.classList.remove('hidden');
+                headerBtn.classList.add('flex');
+                tabBtn.classList.remove('hidden');
+                tabBtn.classList.add('flex');
+                discreetLabel.textContent = 'Owner Studio खोलें';
+                document.getElementById('ownerEmailDisplay').textContent = 'Owner: ' + (ownerCreds?.email || 'Verified');
+                updateEarningsUI();
+                renderWithdrawals();
+                renderAdminMediaManager();
+            } else {
+                badge.classList.add('hidden');
+                headerBtn.classList.add('hidden');
+                headerBtn.classList.remove('flex');
+                tabBtn.classList.add('hidden');
+                tabBtn.classList.remove('flex');
+                discreetLabel.textContent = 'Admin Access';
+
+                if (!document.getElementById('view-studio').classList.contains('hidden')) {
+                    switchTab('songs');
+                }
+            }
+
+            // Apply Sponsor Banner & Quality UI
+            document.getElementById('sponsorTitleDisplay').textContent = appSettings.sponsorText || 'High-Definition Studio Audio & Video';
+            document.getElementById('songFeedQualitySelect').value = appSettings.audioQuality;
+            document.getElementById('settingsAudioQuality').value = appSettings.audioQuality;
+            document.getElementById('videoFeedQualitySelect').value = appSettings.videoQuality;
+            document.getElementById('settingsVideoQuality').value = appSettings.videoQuality;
+            document.getElementById('playerVideoQualitySelect').value = appSettings.videoQuality;
+            document.getElementById('playerQualityBadge').textContent = appSettings.audioQuality.split(' ')[0];
+            document.getElementById('activeVideoQualityPill').textContent = appSettings.videoQuality;
+        }
+
+        /* ============================================================================
+           5. OWNER PRIVATE EARNINGS, WITHDRAW & ADMOB CONFIGURATION
+           ============================================================================ */
+        function creditOwnerPlayRevenue(type) {
+            const rate = type === 'song' ? Number(financeState.songRateINR || 0.25) : Number(financeState.videoRateINR || 0.50);
+            financeState.totalEarnedINR = Number((financeState.totalEarnedINR + rate).toFixed(2));
+            financeState.totalPlays += 1;
+            persistFinance();
+            if (isOwnerLoggedIn) updateEarningsUI();
+        }
+
+        function updateEarningsUI() {
+            const available = Math.max(0, financeState.totalEarnedINR - financeState.withdrawnINR);
+            document.getElementById('ownerAvailableINR').textContent = '₹' + available.toFixed(2);
+            document.getElementById('ownerAvailableUSD').textContent = '$' + (available / 84.5).toFixed(2) + ' USD';
+            document.getElementById('ownerTotalINR').textContent = '₹' + financeState.totalEarnedINR.toFixed(2);
+            document.getElementById('ownerWithdrawnINR').textContent = '₹' + financeState.withdrawnINR.toFixed(2);
+            document.getElementById('ownerTotalPlaysStat').textContent = financeState.totalPlays + ' कुल स्ट्रीम्स और व्यूज़';
+
+            document.getElementById('songRateInput').value = financeState.songRateINR;
+            document.getElementById('videoRateInput').value = financeState.videoRateINR;
+            document.getElementById('admobAppIdInput').value = appSettings.admobAppId || '';
+            document.getElementById('admobBannerIdInput').value = appSettings.admobBannerId || '';
+            document.getElementById('adminSponsorTextInput').value = appSettings.sponsorText || '';
+        }
+
+        window.saveRevenueRates = function() {
+            if (!isOwnerLoggedIn) return;
+            financeState.songRateINR = Math.max(0.01, parseFloat(document.getElementById('songRateInput').value) || 0.25);
+            financeState.videoRateINR = Math.max(0.01, parseFloat(document.getElementById('videoRateInput').value) || 0.50);
+            persistFinance();
+            showToast('कमाई दरें (RPM Rates) अपडेट हो गईं!', 'success');
+        };
+
+        window.submitWithdrawal = function(e) {
+            e.preventDefault();
+            if (!isOwnerLoggedIn) return;
+
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const method = document.getElementById('withdrawMethod').value;
+            const details = document.getElementById('withdrawDetails').value.trim();
+            const available = Math.max(0, financeState.totalEarnedINR - financeState.withdrawnINR);
+
+            if (isNaN(amount) || amount < 10) {
+                showToast('न्यूनतम विथड्रॉ राशि ₹10 है।', 'error');
+                return;
+            }
+            if (amount > available) {
+                showToast('पर्याप्त बैलेंस नहीं है (उपलब्ध: ₹' + available.toFixed(2) + ')', 'error');
+                return;
+            }
+
+            financeState.withdrawnINR = Number((financeState.withdrawnINR + amount).toFixed(2));
+            financeState.withdrawals.unshift({
+                id: 'wd-' + Date.now(),
+                amount,
+                method,
+                details,
+                date: new Date().toLocaleDateString('hi-IN'),
+                status: 'Submitted'
+            });
+            persistFinance();
+            updateEarningsUI();
+            renderWithdrawals();
+            document.getElementById('withdrawAmount').value = '';
+            showToast('₹' + amount + ' की विथड्रॉ रिक्वेस्ट दर्ज हो गई!', 'success');
+        };
+
+        function renderWithdrawals() {
+            const el = document.getElementById('withdrawalHistoryList');
+            if (!financeState.withdrawals.length) {
+                el.innerHTML = '<p class="text-xs text-slate-500">अभी तक कोई विथड्रॉ इतिहास नहीं है।</p>';
+                return;
+            }
+            el.innerHTML = financeState.withdrawals.map(w => `
+                <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <p class="font-bold text-emerald-500">₹${Number(w.amount).toFixed(2)} • ${escapeHtml(w.method)}</p>
+                        <p class="text-slate-500 truncate">${escapeHtml(w.details)} (${escapeHtml(w.date)})</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 font-bold text-[10px]">${escapeHtml(w.status)}</span>
+                </div>
+            `).join('');
+        }
+
+        window.saveAdmobAndAppSettings = function() {
+            if (!isOwnerLoggedIn) return;
+            appSettings.admobAppId = document.getElementById('admobAppIdInput').value.trim();
+            appSettings.admobBannerId = document.getElementById('admobBannerIdInput').value.trim();
+            appSettings.sponsorText = document.getElementById('adminSponsorTextInput').value.trim() || 'High-Definition Studio Audio & Video';
+            persistConfig();
+            updateRoleUI();
+            showToast('AdMob IDs और स्पॉन्सर बैनर सेटिंग्स सेव हो गईं!', 'success');
+        };
+
+        /* ============================================================================
+           6. OWNER MEDIA UPLOAD & DELETE (SONGS & VIDEOS)
+           ============================================================================ */
+        window.handleSongUpload = async function(e) {
+            e.preventDefault();
+            if (!isOwnerLoggedIn) return;
+
+            const title = document.getElementById('songTitleInput').value.trim();
+            const artist = document.getElementById('songArtistInput').value.trim();
+            const qualityTag = document.getElementById('songQualityTagInput').value;
+            const audioFile = document.getElementById('songFileInput').files[0];
+            const directUrl = document.getElementById('songUrlInput').value.trim();
+            const coverFile = document.getElementById('songCoverInput').files[0];
+
+            if (!audioFile && !directUrl) {
+                showToast('कृपया फ़ोन से ऑडियो फ़ाइल चुनें या MP3 URL डालें।', 'error');
+                return;
+            }
+
+            const newSong = {
+                id: 'song-' + Date.now(),
+                title,
+                artist,
+                qualityTag,
+                audioBlob: audioFile || null,
+                audioUrl: audioFile ? URL.createObjectURL(audioFile) : directUrl,
+                coverBlob: coverFile || null,
+                coverUrl: coverFile
+                    ? URL.createObjectURL(coverFile)
+                    : 'https://placehold.co/300x300/4f46e5/ffffff?text=' + encodeURIComponent(title.slice(0, 12)),
+                plays: 0,
+                likes: 0,
+                isDemo: false
+            };
+
+            try {
+                await idbPut('songs', newSong);
+            } catch (err) {
+                console.warn('IDB save fallback:', err);
+            }
+
+            songsListData.unshift(newSong);
+            renderSongs();
+            renderAdminMediaManager();
+            e.target.reset();
+            switchTab('songs');
+            showToast('नया गाना पब्लिश हो गया!', 'success');
+        };
+
+        window.handleVideoUpload = async function(e) {
+            e.preventDefault();
+            if (!isOwnerLoggedIn) return;
+
+            const title = document.getElementById('videoTitleInput').value.trim();
+            const aspectRatio = document.getElementById('videoAspectInput').value;
+            const resTag = document.getElementById('videoResTagInput').value;
+            const videoFile = document.getElementById('videoFileInput').files[0];
+            const directUrl = document.getElementById('videoUrlInput').value.trim();
+            const thumbFile = document.getElementById('videoThumbInput').files[0];
+
+            if (!videoFile && !directUrl) {
+                showToast('कृपया फ़ोन से वीडियो फ़ाइल चुनें या MP4 URL डालें।', 'error');
+                return;
+            }
+
+            const newVideo = {
+                id: 'vid-' + Date.now(),
+                title,
+                aspectRatio,
+                resTag,
+                videoBlob: videoFile || null,
+                videoUrl: videoFile ? URL.createObjectURL(videoFile) : directUrl,
+                thumbBlob: thumbFile || null,
+                thumbUrl: thumbFile
+                    ? URL.createObjectURL(thumbFile)
+                    : 'https://placehold.co/640x360/312e81/e0e7ff?text=' + encodeURIComponent(title.slice(0, 14)),
+                views: 0,
+                likes: 0,
+                isDemo: false
+            };
+
+            try {
+                await idbPut('videos', newVideo);
+            } catch (err) {
+                console.warn('IDB video save fallback:', err);
+            }
+
+            videosListData.unshift(newVideo);
+            renderVideos();
+            renderAdminMediaManager();
+            e.target.reset();
+            switchTab('videos');
+            showToast('नया वीडियो पब्लिश हो गया!', 'success');
+        };
+
+        window.deleteMediaItem = function(type, id) {
+            if (!isOwnerLoggedIn) return;
+            openCustomConfirm('कंटेंट डिलीट करें?', 'क्या आप इस आइटम को स्थायी रूप से हटाना चाहते हैं?', async () => {
+                if (type === 'song') {
+                    await idbDelete('songs', id);
+                    songsListData = songsListData.filter(s => s.id !== id);
+                    renderSongs();
+                } else {
+                    await idbDelete('videos', id);
+                    videosListData = videosListData.filter(v => v.id !== id);
+                    renderVideos();
+                }
+                renderAdminMediaManager();
+                showToast('आइटम डिलीट कर दिया गया।', 'success');
+            });
+        };
+
+        /* ============================================================================
+           7. PUBLIC RENDERING & QUALITY CONTROLS
+           ============================================================================ */
+        window.setAudioQuality = function(q) {
+            appSettings.audioQuality = q;
+            persistConfig();
+            document.getElementById('songFeedQualitySelect').value = q;
+            document.getElementById('settingsAudioQuality').value = q;
+            document.getElementById('playerQualityBadge').textContent = q.split(' ')[0];
+            showToast('ऑडियो क्वालिटी चुनी गई: ' + q, 'success');
+        };
+
+        window.setVideoQuality = function(q) {
+            appSettings.videoQuality = q;
+            persistConfig();
+            document.getElementById('videoFeedQualitySelect').value = q;
+            document.getElementById('settingsVideoQuality').value = q;
+            document.getElementById('playerVideoQualitySelect').value = q;
+            document.getElementById('activeVideoQualityPill').textContent = q;
+            showToast('वीडियो क्वालिटी चुनी गई: ' + q, 'success');
+        };
+
+        function renderSongs() {
+            const container = document.getElementById('songsList');
+            const filtered = songsListData.filter(s =>
+                s.title.toLowerCase().includes(searchQuery) ||
+                s.artist.toLowerCase().includes(searchQuery)
+            );
+            document.getElementById('songCountBadge').textContent = filtered.length + ' गाने';
+
+            if (!filtered.length) {
+                container.innerHTML = '<div class="col-span-full text-center py-10 text-slate-400 text-sm">कोई गाना नहीं मिला।</div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map((song) => {
+                const idx = songsListData.findIndex(x => x.id === song.id);
+                const active = idx === currentSongIndex && isAudioPlaying;
+                return `
+                <div onclick="playSongByIndex(${idx})" class="group p-3 rounded-3xl bg-white dark:bg-slate-900 border ${active ? 'border-indigo-500 ring-2 ring-indigo-500/20' : 'border-slate-200 dark:border-slate-800'} hover:border-indigo-500/60 flex items-center gap-3.5 cursor-pointer transition shadow-sm">
+                    <div class="relative w-16 h-16 rounded-2xl overflow-hidden bg-slate-800 shrink-0">
+                        <img src="${escapeHtml(song.coverUrl)}" onerror="this.src='https://placehold.co/150x150/4f46e5/ffffff?text=Song'" alt="Cover" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
+                            ${active ? `
+                                <div class="flex items-end gap-1 h-4">
+                                    <span class="w-1 bg-white rounded-full eq-bar-1"></span>
+                                    <span class="w-1 bg-white rounded-full eq-bar-2"></span>
+                                    <span class="w-1 bg-white rounded-full eq-bar-3"></span>
+                                </div>
+                            ` : '<i class="fa-solid fa-play text-white text-sm"></i>'}
+                        </div>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-500">${escapeHtml(song.qualityTag || '320kbps HD')}</span>
+                        <h3 class="font-bold text-sm truncate mt-1">${escapeHtml(song.title)}</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(song.artist)}</p>
+                        <div class="flex items-center gap-3 mt-1 text-[11px] text-slate-400">
+                            <span><i class="fa-solid fa-headphones mr-1"></i>${song.plays || 0}</span>
+                            <span><i class="fa-solid fa-heart text-pink-500 mr-1"></i>${song.likes || 0}</span>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function renderVideos() {
+            const container = document.getElementById('videosList');
+            const filtered = videosListData.filter(v => v.title.toLowerCase().includes(searchQuery));
+            document.getElementById('videoCountBadge').textContent = filtered.length + ' वीडियो';
+
+            if (!filtered.length) {
+                container.innerHTML = '<div class="col-span-full text-center py-10 text-slate-400 text-sm">कोई वीडियो नहीं मिला।</div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(vid => `
+                <div onclick="playVideoById('${vid.id}')" class="group rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-purple-500/60 cursor-pointer transition shadow-sm">
+                    <div class="relative aspect-video bg-slate-950 overflow-hidden">
+                        <img src="${escapeHtml(vid.thumbUrl)}" onerror="this.src='https://placehold.co/640x360/1e1b4b/e0e7ff?text=Video'" alt="Thumb" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-bold">${escapeHtml(vid.resTag || '1080p HD')}</span>
+                        <div class="absolute inset-0 bg-black/30 flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-full bg-purple-600/90 text-white flex items-center justify-center shadow-lg">
+                                <i class="fa-solid fa-play ml-0.5"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-3.5">
+                        <h3 class="font-bold text-sm truncate">${escapeHtml(vid.title)}</h3>
+                        <div class="flex items-center justify-between mt-2 text-[11px] text-slate-400">
+                            <span><i class="fa-solid fa-eye mr-1 text-purple-400"></i>${vid.views || 0} views</span>
+                            <span>${escapeHtml(vid.aspectRatio || '16:9')} • <i class="fa-solid fa-heart text-pink-500"></i> ${vid.likes || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminMediaManager() {
+            const container = document.getElementById('adminMediaManagerList');
+            const customSongs = songsListData.filter(s => !s.isDemo);
+            const customVideos = videosListData.filter(v => !v.isDemo);
+
+            if (!customSongs.length && !customVideos.length) {
+                container.innerHTML = '<p class="text-xs text-slate-500">आपने अभी तक कोई नया गाना या वीडियो अपलोड नहीं किया है। ऊपर से अपलोड करें।</p>';
+                return;
+            }
+
+            let html = '';
+            customSongs.forEach(s => {
+                html += `
+                <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-400 font-bold text-[10px] mr-1">SONG</span>
+                        <span class="font-bold">${escapeHtml(s.title)}</span>
+                        <p class="text-slate-400 text-[11px]">${s.plays || 0} plays • ${escapeHtml(s.qualityTag)}</p>
+                    </div>
+                    <button onclick="deleteMediaItem('song', '${s.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 hover:bg-rose-500 hover:text-white font-bold">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>`;
+            });
+            customVideos.forEach(v => {
+                html += `
+                <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 font-bold text-[10px] mr-1">VIDEO</span>
+                        <span class="font-bold">${escapeHtml(v.title)}</span>
+                        <p class="text-slate-400 text-[11px]">${v.views || 0} views • ${escapeHtml(v.resTag)}</p>
+                    </div>
+                    <button onclick="deleteMediaItem('video', '${v.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 hover:bg-rose-500 hover:text-white font-bold">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        /* ============================================================================
+           8. AUDIO & VIDEO PLAYBACK HANDLERS
+           ============================================================================ */
+        window.playSongByIndex = function(idx) {
+            if (idx < 0 || idx >= songsListData.length) return;
+            if (!videoEl.paused) videoEl.pause();
+
+            currentSongIndex = idx;
+            const song = songsListData[idx];
+            song.plays = (song.plays || 0) + 1;
+
+            document.getElementById('playerCoverImg').src = song.coverUrl;
+            document.getElementById('playerSongTitle').textContent = song.title;
+            document.getElementById('playerSongArtist').textContent = song.artist;
+
+            audioEl.src = song.audioUrl;
+            audioEl.play().then(() => {
+                isAudioPlaying = true;
+                updatePlayPauseIcon();
+                renderSongs();
+                creditOwnerPlayRevenue('song');
+            }).catch(() => {
+                showToast('ऑडियो चलाने के लिए स्क्रीन पर टैप करें।', 'warning');
+            });
+        };
+
+        window.playRandomSong = function() {
+            if (!songsListData.length) return;
+            playSongByIndex(Math.floor(Math.random() * songsListData.length));
+        };
+
+        window.togglePlayPause = function() {
+            if (currentSongIndex === -1 && songsListData.length > 0) {
+                playSongByIndex(0);
+                return;
+            }
+            if (audioEl.paused) {
+                audioEl.play();
+                isAudioPlaying = true;
+            } else {
+                audioEl.pause();
+                isAudioPlaying = false;
+            }
+            updatePlayPauseIcon();
+            renderSongs();
+        };
+
+        window.nextSong = function() {
+            if (!songsListData.length) return;
+            playSongByIndex((currentSongIndex + 1) % songsListData.length);
+        };
+
+        window.prevSong = function() {
+            if (!songsListData.length) return;
+            playSongByIndex((currentSongIndex - 1 + songsListData.length) % songsListData.length);
+        };
+
+        function updatePlayPauseIcon() {
+            document.getElementById('playPauseIcon').className = isAudioPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play ml-0.5';
+        }
+
+        audioEl.addEventListener('timeupdate', () => {
+            if (!audioEl.duration) return;
+            document.getElementById('audioSeekSlider').value = (audioEl.currentTime / audioEl.duration) * 100;
+            document.getElementById('currentTimeLabel').textContent = formatTime(audioEl.currentTime);
+            document.getElementById('totalDurationLabel').textContent = formatTime(audioEl.duration);
+        });
+
+        audioEl.addEventListener('ended', () => nextSong());
+
+        window.seekAudio = function(val) {
+            if (!audioEl.duration) return;
+            audioEl.currentTime = (val / 100) * audioEl.duration;
+        };
+
+        window.playVideoById = function(id) {
+            const vid = videosListData.find(v => v.id === id);
+            if (!vid) return;
+
+            if (!audioEl.paused) {
+                audioEl.pause();
+                isAudioPlaying = false;
+                updatePlayPauseIcon();
+                renderSongs();
+            }
+
+            currentVideoObj = vid;
+            vid.views = (vid.views || 0) + 1;
+
+            const card = document.getElementById('videoTheaterCard');
+            card.classList.remove('hidden');
+            document.getElementById('activeVideoTitle').textContent = vid.title;
+            document.getElementById('activeVideoDesc').textContent = (vid.aspectRatio || '16:9') + ' • ' + (vid.resTag || '1080p HD');
+            document.getElementById('activeVideoViews').textContent = vid.views;
+            document.getElementById('activeVideoLikes').textContent = vid.likes || 0;
+
+            videoEl.src = vid.videoUrl;
+            videoEl.play().catch(() => {});
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            renderVideos();
+            creditOwnerPlayRevenue('video');
+        };
+
+        window.closeVideoTheater = function() {
+            videoEl.pause();
+            videoEl.src = '';
+            document.getElementById('videoTheaterCard').classList.add('hidden');
+            currentVideoObj = null;
+        };
+
+        window.likeCurrentSong = function() {
+            if (currentSongIndex === -1) return;
+            const s = songsListData[currentSongIndex];
+            s.likes = (s.likes || 0) + 1;
+            renderSongs();
+            showToast('गाना लाइक किया गया ❤️', 'success');
+        };
+
+        window.likeCurrentVideo = function() {
+            if (!currentVideoObj) return;
+            currentVideoObj.likes = (currentVideoObj.likes || 0) + 1;
+            document.getElementById('activeVideoLikes').textContent = currentVideoObj.likes;
+            renderVideos();
+            showToast('वीडियो लाइक किया गया ❤️', 'success');
+        };
+
+        window.shareCurrentMedia = function(type) {
+            const title = type === 'song'
+                ? (songsListData[currentSongIndex]?.title || 'Sangeet & Video Studio')
+                : (currentVideoObj?.title || 'Sangeet & Video Studio');
+            const inp = document.createElement('input');
+            inp.value = `सुनें और देखें "${title}" - ${window.location.href}`;
+            document.body.appendChild(inp);
+            inp.select();
+            document.execCommand('copy');
+            document.body.removeChild(inp);
+            showToast('लिंक कॉपी हो गया! अब दोस्तों को शेयर करें।', 'success');
+        };
+
+        /* ============================================================================
+           9. NAVIGATION, MODALS & UTILITIES
+           ============================================================================ */
+        window.switchTab = function(tab) {
+            if (tab === 'studio' && !isOwnerLoggedIn) {
+                openOwnerAuthModal();
+                return;
+            }
+            ['songs', 'videos', 'studio', 'settings'].forEach(t => {
+                document.getElementById('view-' + t).classList.add('hidden');
+                const b = document.getElementById('tabBtn-' + t);
+                if (b) {
+                    b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+                }
+            });
+            document.getElementById('view-' + tab).classList.remove('hidden');
+            const active = document.getElementById('tabBtn-' + tab);
+            if (active) {
+                active.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+                active.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+            }
+        };
+
+        window.switchStudioSubTab = function(sub) {
+            ['earnings', 'upload-song', 'upload-video', 'manage'].forEach(s => {
+                document.getElementById('studioPanel-' + s).classList.add('hidden');
+                const b = document.getElementById('subTab-' + s);
+                b.classList.remove('bg-emerald-600', 'bg-indigo-600', 'text-white');
+                b.classList.add('bg-slate-200', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200');
+            });
+            document.getElementById('studioPanel-' + sub).classList.remove('hidden');
+            const active = document.getElementById('subTab-' + sub);
+            active.classList.remove('bg-slate-200', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200');
+            active.classList.add(sub === 'earnings' ? 'bg-emerald-600' : 'bg-indigo-600', 'text-white');
+        };
+
+        window.toggleSearchBar = function() {
+            const box = document.getElementById('searchBarWrapper');
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) document.getElementById('searchInput').focus();
+        };
+
+        window.handleSearch = function(val) {
+            searchQuery = val.trim().toLowerCase();
+            renderSongs();
+            renderVideos();
+        };
+
+        window.clearSearch = function() {
+            document.getElementById('searchInput').value = '';
+            searchQuery = '';
+            renderSongs();
+            renderVideos();
+        };
+
+        window.toggleTheme = function() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            document.getElementById('themeToggleBtn').textContent = isDark ? 'Dark On' : 'Light On';
+        };
+
+        window.changePlaybackSpeed = function(speed) {
+            const rate = parseFloat(speed) || 1;
+            audioEl.playbackRate = rate;
+            videoEl.playbackRate = rate;
+            showToast('स्पीड बदली गई: ' + rate + 'x', 'success');
+        };
+
+        let confirmCallback = null;
+        function openCustomConfirm(title, msg, onConfirm) {
+            document.getElementById('confirmModalTitle').textContent = title;
+            document.getElementById('confirmModalMsg').textContent = msg;
+            confirmCallback = onConfirm;
+            document.getElementById('customConfirmModal').classList.remove('hidden');
+        }
+        window.closeCustomConfirm = function(accepted) {
+            document.getElementById('customConfirmModal').classList.add('hidden');
+            if (accepted && typeof confirmCallback === 'function') confirmCallback();
+            confirmCallback = null;
+        };
+
+        function formatTime(sec) {
+            if (!sec || isNaN(sec)) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return m + ':' + (s < 10 ? '0' : '') + s;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        window.showToast = function(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-600 text-white',
+                info: 'bg-slate-900 text-white border border-slate-700'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center justify-between gap-2 transition-all duration-300`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        };
+
+        // Boot App
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadSavedState();
+            updateRoleUI();
+            await openMediaDB();
+            await loadAllMedia();
+        });
+    </script>
+</body>
+</html>
+```
